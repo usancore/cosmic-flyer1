@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Cosmic Flyer v1.0 - Andromeda 2027</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash">
+      <div class="splash-emblem">
+        <div class="orbit-ring"></div>
+        <div class="emblem-core">▲</div>
+      </div>
+      <h1>Cosmic Flyer v1.0</h1>
+      <p class="splash-sub">Andromeda 2027</p>
+      <span class="splash-credit">Creado por Teite Studio Interactive</span>
+    </div>
+
+    <!-- App Shell -->
+    <div id="app" class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand-mini">
+          <span class="dot"></span>
+          <span class="title-text">Cosmic Flyer <span>v1.0</span></span>
+        </div>
+        <div class="mode-switch" role="tablist">
+          <button id="btn-mode-studio" class="mode-btn active" type="button">Taller 2.5D</button>
+          <button id="btn-mode-audio" class="mode-btn" type="button">Cabina de Audio</button>
+        </div>
+        <button id="btn-export-mp4" class="export-btn" type="button">Exportar MP4</button>
+      </header>
+
+      <!-- MODE 1: TALLER 2.5D -->
+      <main id="mode-studio" class="mode-panel active">
+        <!-- Sequence Selector -->
+        <div class="seq-bar">
+          <button class="seq-btn active" data-seq="0" type="button">Sec 1 (0°)</button>
+          <button class="seq-btn" data-seq="1" type="button">Sec 2 (90°)</button>
+          <button class="seq-btn" data-seq="2" type="button">Sec 3 (180°)</button>
+          <button class="seq-btn" data-seq="3" type="button">Sec 4 (270°)</button>
+        </div>
+
+        <!-- WebGL 2.5D Stage -->
+        <div class="stage-wrap" id="stage-wrap">
+          <canvas id="gl-canvas"></canvas>
+          <div class="stage-hud">
+            <button id="btn-frame" class="hud-pill" type="button">🎯 Encuadrar</button>
+            <button id="btn-add-wp" class="hud-pill" type="button">📍+Ruta</button>
+            <button id="btn-play-path" class="hud-pill accent" type="button">▶ Ruta</button>
+          </div>
+          <div id="export-overlay" class="export-overlay hidden">
+            <div class="progress-card">
+              <p id="export-status">Codificando MP4...</p>
+              <div class="progress-bar"><div id="export-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Sheet (4 Tabs) -->
+        <section class="bottom-sheet">
+          <div class="sheet-tabs">
+            <button class="sheet-tab active" data-tab="capas" type="button">Capas</button>
+            <button class="sheet-tab" data-tab="camara" type="button">Cámara Z</button>
+            <button class="sheet-tab" data-tab="ajustes" type="button">Ajustes</button>
+            <button class="sheet-tab" data-tab="pixeles" type="button">Píxeles</button>
+          </div>
+
+          <div class="sheet-body">
+            <!-- Capas Tab -->
+            <div id="tab-capas" class="tab-pane active">
+              <div class="pane-head">
+                <span>Capas en escena</span>
+                <button id="btn-lock-bg" class="mini-btn" type="button">🔒 Bloquear Fondo</button>
+              </div>
+              <ul id="layers-list" class="layers-list"></ul>
+            </div>
+
+            <!-- Cámara Z Tab -->
+            <div id="tab-camara" class="tab-pane">
+              <div class="btn-grid">
+                <button id="btn-preset-z" class="action-btn" type="button">↘↙ Trayectoria Z</button>
+                <button id="btn-preset-360" class="action-btn" type="button">🔄 Giro 360°</button>
+                <button id="btn-clear-wp" class="action-btn danger" type="button">🗑️ Limpiar Ruta</button>
+              </div>
+              <p class="hint" id="wp-count">Puntos de ruta personalizados: 0</p>
+            </div>
+
+            <!-- Ajustes Tab -->
+            <div id="tab-ajustes" class="tab-pane">
+              <div class="slider-row">
+                <label>Profundidad (Eje Z) <span id="val-z">0.0</span></label>
+                <input id="ctrl-z" type="range" min="-8" max="8" step="0.1" value="0" />
+              </div>
+              <div class="slider-row">
+                <label>Escala <span id="val-scale">1.00</span></label>
+                <input id="ctrl-scale" type="range" min="0.2" max="3" step="0.05" value="1" />
+              </div>
+              <div class="slider-row">
+                <label>Rotación Y (2.5D) <span id="val-roty">0°</span></label>
+                <input id="ctrl-roty" type="range" min="-180" max="180" step="1" value="0" />
+              </div>
+            </div>
+
+            <!-- Píxeles Tab -->
+            <div id="tab-pixeles" class="tab-pane">
+              <div class="btn-grid two">
+                <button class="res-btn active" data-w="1080" data-h="1920" type="button">1080×1920 (Reel)</button>
+                <button class="res-btn" data-w="1080" data-h="1350" type="button">1080×1350 (4:5)</button>
+                <button class="res-btn" data-w="1080" data-h="1080" type="button">1080×1080 (1:1)</button>
+                <button class="res-btn" data-w="1920" data-h="1080" type="button">1920×1080 (16:9)</button>
+              </div>
+              <p class="hint" id="res-label">Resolución activa: 1080×1920 px</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Tool Dock -->
+        <nav class="tool-dock">
+          <button id="dock-png" class="dock-btn" type="button"><span>🖼️</span>PNG</button>
+          <button id="dock-svg" class="dock-btn" type="button"><span>✒️</span>SVG</button>
+          <button id="dock-text" class="dock-btn" type="button"><span>🔤</span>Texto 2.5D</button>
+          <button id="dock-video" class="dock-btn" type="button"><span>🎬</span>Chroma</button>
+          <button id="dock-demo" class="dock-btn accent" type="button"><span>✨</span>Demo</button>
+        </nav>
+      </main>
+
+      <!-- MODE 2: CABINA DE AUDIO -->
+      <main id="mode-audio" class="mode-panel">
+        <div class="audio-studio">
+          <div class="preview-card">
+            <video id="audio-video-preview" controls playsinline muted></video>
+            <p id="video-preview-empty" class="hint">Exporta un MP4 en el Taller 2.5D para previsualizarlo aquí.</p>
+          </div>
+
+          <div class="audio-controls">
+            <label class="file-btn">
+              🎵 Cargar Audio (.mp3 / .wav)
+              <input id="input-audio" type="file" accept=".mp3,.wav,audio/*" hidden />
+            </label>
+            <canvas id="waveform-canvas" width="600" height="100"></canvas>
+
+            <div class="slider-row">
+              <label>Fade In (seg) <span id="val-fadein">1.5s</span></label>
+              <input id="ctrl-fadein" type="range" min="0" max="5" step="0.1" value="1.5" />
+            </div>
+            <div class="slider-row">
+              <label>Fade Out (seg) <span id="val-fadeout">1.5s</span></label>
+              <input id="ctrl-fadeout" type="range" min="0" max="5" step="0.1" value="1.5" />
+            </div>
+
+            <button id="btn-audio-export" class="export-btn full" type="button">Exportar Mezcla Final</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Fixed Footer -->
+      <footer class="app-footer">
+        Creado por Teite Studio Interactive
+      </footer>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input id="input-png" type="file" accept="image/png,image/webp,image/jpeg" hidden />
+    <input id="input-svg" type="file" accept="image/svg+xml,.svg" hidden />
+    <input id="input-video" type="file" accept="video/mp4,video/webm,video/*" hidden />
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
