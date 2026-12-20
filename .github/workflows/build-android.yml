@@ -25,14 +25,15 @@ jobs:
       - name: Node.js 20
         uses: actions/setup-node@v4
         with:
-          node-version: 20    
+          node-version: 20
+
       - name: Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-       - name: Instalar plataforma, build-tools y NDK
+      - name: Instalar plataforma, build-tools y NDK
         run: |
           SDKM=$(find "$ANDROID_HOME" -name sdkmanager -type f | head -n 1)
           echo "sdkmanager: $SDKM"
@@ -40,13 +41,7 @@ jobs:
           "$SDKM" "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
           echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
 
-      - name: Instalar plataforma, build-tools y NDK
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
-          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
-
-      - name: Rust estable + targets Android
+      - name: Rust estable y targets Android
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
@@ -74,18 +69,12 @@ jobs:
           if [ -z "$UNSIGNED" ]; then echo "No se encontró el APK"; exit 1; fi
           BT="${ANDROID_HOME}/build-tools/34.0.0"
           mkdir -p out
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_B64 }}" ]; then
-            echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > release.keystore
-            KS=release.keystore; KPASS='${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'; ALIAS='${{ secrets.ANDROID_KEY_ALIAS }}'
-          else
-            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey \
-              -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Teite Studio Interactive,O=Teite Studio,C=US"
-            KS=debug.keystore; KPASS=android; ALIAS=androiddebugkey
-          fi
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Teite Studio Interactive,O=Teite Studio,C=US"
           "$BT/zipalign" -p -f 4 "$UNSIGNED" out/aligned.apk
-          "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KPASS" --key-pass "pass:$KPASS" \
-            --ks-key-alias "$ALIAS" --out out/CosmicFlyer-Andromeda2027.apk out/aligned.apk
+          "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias androiddebugkey --out out/CosmicFlyer-Andromeda2027.apk out/aligned.apk
           "$BT/apksigner" verify out/CosmicFlyer-Andromeda2027.apk
 
       - name: Subir APK como artefacto
