@@ -1,0 +1,26 @@
+[package]
+name = "cosmic-flyer-andromeda-2027"
+version = "1.0.0"
+description = "Cosmic Flyer v1.0 - Andromeda 2027 by Teite Studio Interactive"
+authors = ["Teite Studio Interactive"]
+edition = "2021"
+
+[lib]
+name = "cosmic_flyer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
